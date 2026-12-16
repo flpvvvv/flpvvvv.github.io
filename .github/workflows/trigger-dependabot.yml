@@ -1,0 +1,36 @@
+name: Trigger Dependabot Updates
+
+on:
+  workflow_dispatch:
+    inputs:
+      package_ecosystem:
+        description: "Package ecosystem from .github/dependabot.yml"
+        required: true
+        default: "npm"
+        type: string
+      directory:
+        description: "Directory from .github/dependabot.yml"
+        required: true
+        default: "/"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Dependabot version update
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PACKAGE_ECOSYSTEM: ${{ inputs.package_ecosystem }}
+          DIRECTORY: ${{ inputs.directory }}
+        run: |
+          gh api \
+            --method POST \
+            -H "Accept: application/vnd.github+json" \
+            "/repos/$REPO/dependabot/updates" \
+            -f package_ecosystem="$PACKAGE_ECOSYSTEM" \
+            -f directory="$DIRECTORY"
